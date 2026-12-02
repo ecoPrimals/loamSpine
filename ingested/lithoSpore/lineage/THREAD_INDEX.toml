@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# LTEE guideStone lineage — maps this artifact to projectFOUNDATION threads.
+# This is lithoSpore's view of which projectFOUNDATION threads feed it.
+
+[meta]
+version = "0.2.0"
+artifact = "ltee-guidestone"
+generated = "2026-05-16"
+
+# Thread 5 is the primary LTEE thread — all 7 modules are LTEE reproductions.
+# Other threads provide cross-domain connections (RMT, metabolic modeling, etc.).
+
+[[threads]]
+id = 5
+name = "LTEE / Evolution"
+short = "ltee"
+relevance = "Core LTEE experiment: 75,000-generation E. coli evolution — all 7 modules are direct reproductions"
+modules = ["ltee-fitness", "ltee-mutations", "ltee-alleles", "ltee-citrate", "ltee-biobricks", "ltee-breseq", "ltee-anderson"]
+foundation_ref = "projectFOUNDATION/data/sources/thread05_ltee.toml"
+
+[[threads]]
+id = 4
+name = "Environmental Genomics"
+short = "enviro"
+relevance = "LTEE metagenomic diversity data, NCBI BioProject accessions"
+modules = ["ltee-fitness", "ltee-mutations", "ltee-alleles", "ltee-breseq"]
+foundation_ref = "projectFOUNDATION/data/sources/thread04_enviro.toml"
+
+[[threads]]
+id = 6
+name = "Agricultural Science"
+short = "agriculture"
+relevance = "Measurement science patterns — metabolic burden quantification, standardization via BioBricks"
+modules = ["ltee-biobricks"]
+foundation_ref = "projectFOUNDATION/data/sources/thread06_agriculture.toml"
+
+[[threads]]
+id = 7
+name = "Anderson Framework"
+short = "anderson"
+relevance = "Anderson disorder analogy, DFE/RMT connection"
+modules = ["ltee-anderson", "ltee-fitness"]
+foundation_ref = "projectFOUNDATION/data/sources/thread07_anderson.toml"
+
+[[threads]]
+id = 2
+name = "Plasma Physics / Lattice QCD"
+short = "plasma"
+relevance = "RMT eigenvalue statistics for DFE analysis"
+modules = ["ltee-anderson"]
+foundation_ref = "projectFOUNDATION/data/sources/thread02_plasma.toml"
+
+[[threads]]
+id = 1
+name = "Whole-Cell Modeling"
+short = "wcm"
+relevance = "Metabolic modeling context for citrate innovation"
+modules = ["ltee-citrate"]
+foundation_ref = "projectFOUNDATION/data/sources/thread01_wcm.toml"

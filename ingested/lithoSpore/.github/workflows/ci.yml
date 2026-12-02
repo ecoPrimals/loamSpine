@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Format check
+        run: cargo fmt --check --all
+
+      - name: Clippy (pedantic)
+        run: cargo clippy --workspace -- -D warnings
+
+      - name: Install cargo-deny
+        run: cargo install cargo-deny --locked
+
+      - name: Dependency & license audit
+        run: cargo deny check
+
+      - name: Build (release)
+        run: cargo build --release --workspace
+
+      - name: Unit tests
+        run: cargo test --workspace
+
+      - name: Doc build
+        run: cargo doc --workspace --no-deps
+        env:
+          RUSTDOCFLAGS: "-D warnings"
+
+      - name: Fetch data
+        run: ./target/release/litho fetch --all
+
+      - name: Litho CLI validate
+        run: |
+          # Exit codes: 0=all pass, 1=any fail, 2=any module SKIP (no fail).
+          set +e
+          ./target/release/litho validate --json
+          EXIT_CODE=$?
+          set -e
+          if [ "$EXIT_CODE" -eq 1 ]; then
+            echo "::error::Validation produced FAIL results"
+            exit 1
+          fi
+
+      - name: Verify data integrity
+        run: ./target/release/litho verify
+
+      - name: Cross-tier parity
+        run: |
+          set +e
+          ./target/release/litho parity
+          EXIT_CODE=$?
+          set -e
+          if [ "$EXIT_CODE" -eq 1 ]; then
+            echo "::error::Parity check produced FAIL results"
+            exit 1
+          fi
+
+  python-baselines:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python deps
+        run: pip install numpy scipy
+
+      - name: Module 1 — Python Tier 1
+        run: python3 notebooks/module1_fitness/power_law_fitness.py
+
+      - name: Module 2 — Python Tier 1
+        run: python3 notebooks/module2_mutations/mutation_accumulation.py
+
+      - name: Module 3 — Python Tier 1
+        run: python3 notebooks/module3_alleles/allele_trajectories.py
+
+      - name: Module 4 — Python Tier 1
+        run: python3 notebooks/module4_citrate/citrate_innovation.py
+
+      - name: Module 6 — Python Tier 1
+        run: python3 notebooks/module6_breseq/breseq_comparison.py
+
+      - name: Module 7 — Python Tier 1
+        run: python3 notebooks/module7_anderson/anderson_predictions.py
+
+      - name: Module 5 — Python Tier 1
+        run: python3 notebooks/module5_biobricks/biobrick_burden.py
